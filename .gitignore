@@ -1,0 +1,17 @@
+# dados das calls: nunca sobem
+gravacoes/
+capturas/
+*.pcm
+*.db
+*.log
+leitura-da-call.txt
+
+# configuração deste PC
+config.txt
+
+# gerados pelo app/compilar.ps1
+*.exe
+app/*.ico
+app/*.png
+
+__pycache__/

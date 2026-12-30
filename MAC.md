@@ -1,5 +1,7 @@
 # Dito no Mac: guia para a IA que vai construir
 
+> **A versão de Mac já existe**, em `mac/` (veja [mac/README.md](mac/README.md)), e roda tudo no próprio Mac, sem servidor. Não refaça as etapas abaixo: use este guia pelos contratos e pelas armadilhas.
+
 Você é a IA (Claude Code) aberta nesta pasta, num Mac. Sua tarefa é criar em `mac/` um app nativo que faça o que o app de Windows (`app/`, em C#) já faz, falando com o mesmo servidor (`servidor/`).
 
 O código de Windows é a referência de comportamento: na dúvida sobre o que o app deve fazer, leia lá. Este guia traz o que o código não conta: os contratos com o servidor num lugar só, a ordem de construção e as armadilhas.

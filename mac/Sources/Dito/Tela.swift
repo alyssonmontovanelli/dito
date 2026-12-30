@@ -123,6 +123,11 @@ enum Tela {
         let teto = 2 * vaos.sorted()[vaos.count / 2]
         return zip(ts, vaos).map { $0 - 0.7 * max(0, min($1, teto) - 2) }
     }
+    /// O mesmo para um bloco do Ao vivo, só até onde ele foi cortado: dali em diante já pode ser outra pessoa.
+    static func quemFalou(_ leituras: [(t: Double, l: Leitura)], bloco m: Mapa) -> String {
+        let t = m["t"] as? Double ?? 0
+        return quemFalou(leituras, de: t, ate: m["ate"] as? Double ?? t)
+    }
     /// Quem a janela mostrou falando no trecho. Precisa de 2 leituras e 60% dos votos; sem isso, "Outros".
     static func quemFalou(_ leituras: [(t: Double, l: Leitura)], de: Double, ate: Double) -> String {
         var votos: [String: Int] = [:]

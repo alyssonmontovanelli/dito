@@ -207,8 +207,7 @@ final class Estado: ObservableObject {
                     switch s(m, "tipo") {
                     case "pronto": self.vivoPronto = true
                     case "bloco": if !texto.isEmpty { 
-                        let t = m["t"] as? Double ?? 0
-                        self.vivo.append(Vivo(quem: s(m, "canal") == "mic" ? "Você" : Tela.quemFalou(self.leituras, de: t, ate: t + 9), hora: hora, texto: texto))
+                        self.vivo.append(Vivo(quem: s(m, "canal") == "mic" ? "Você" : Tela.quemFalou(self.leituras, bloco: m), hora: hora, texto: texto))
                      }
                     case "sugestao": self.vivo.append(Vivo(quem: "Do seu histórico", hora: hora, texto: texto, fontes: m["fontes"] as? [String] ?? [], sugestao: true)); self.notificar(texto)
                     default: break

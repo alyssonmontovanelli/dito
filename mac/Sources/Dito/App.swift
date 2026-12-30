@@ -68,7 +68,7 @@ enum Provas {
         let t0 = Date(), trava = NSLock()
         var saida: [String] = []
         let v = try AoVivo(id: "20260101-000000", base: URL(fileURLWithPath: base), ativo: true, atrasoMaximo: .max) { m in
-            trava.lock(); saida.append(String(format: "+%.1fs ", Date().timeIntervalSince(t0)) + "\(s(m, "tipo")) \(s(m, "canal")) t=\(m["t"] ?? "-") \(s(m, "texto")) \(m["fontes"] ?? "")"); trava.unlock()
+            trava.lock(); saida.append(String(format: "+%.1fs ", Date().timeIntervalSince(t0)) + "\(s(m, "tipo")) \(s(m, "canal")) t=\(m["t"] ?? "-") ate=\(m["ate"] ?? "-") \(s(m, "texto")) \(m["fontes"] ?? "")"); trava.unlock()
         }
         let total = (try FileManager.default.attributesOfItem(atPath: base + ".sys.pcm")[.size] as? Int) ?? 0
         while Date().timeIntervalSince(t0) < 55, !(v.posicao + AoVivo.bloco > total && v.emDia) { Thread.sleep(forTimeInterval: 0.5) }
@@ -98,6 +98,8 @@ enum Provas {
         ok("maioria clara dá nome", Tela.quemFalou(lidas([(2, "Ana"), (4, "Ana"), (6, "Bia"), (8, "Ana")]), de: 0, ate: 9) == "Ana")
         // leituras de 7 em 7 s: a hora volta 3,5 s, como no banco, e as de 21 e 28 passam a valer para o trecho de 17 a 26
         ok("hora da leitura", Tela.quemFalou(lidas([(7, "Ana"), (14, "Ana"), (21, "Bia"), (28, "Bia")]), de: 17, ate: 26) == "Bia")
+        // a fala da Ana acaba no corte do bloco, aos 105 s; as leituras seguintes já são da Bia
+        ok("quem fala depois do bloco não conta", Tela.quemFalou(lidas(stride(from: 2.0, through: 110, by: 2).map { ($0, $0 < 101 ? nil : $0 <= 105 ? "Ana" : "Bia") }), bloco: ["t": 101.0, "ate": 105.0]) == "Ana")
         ok("origem pelos nomes", Tela.origem("manual", tela: #"{"t":2,"nomes":["Ana"]}"#) == "Zoom" && Tela.origem("manual", tela: "") == "manual"
             && Tela.origem("manual", tela: #"{"t":2,"nomes":[]}"#) == "manual" && Tela.origem("Meet", tela: #"{"t":2,"nomes":["Ana"]}"#) == "Meet")
         ok("troca de origem", trocaDeOrigem())
@@ -107,7 +109,7 @@ enum Provas {
         ok("duas vozes não viram uma", Tela.completar(uma, falas: duas + [fala("Pessoa 2", 30, 33)]) == uma)
         ok("dois nomes não escolhem", !Tela.completar(uma + "\n" + uma.replacingOccurrences(of: "Ana", with: "Bia"), falas: duas).contains(#""falando":""#))
         if !erros.isEmpty { throw Falha("nomes errados em: " + erros.joined(separator: "; ")) }
-        return "nomes ok (15 casos)"
+        return "nomes ok (16 casos)"
     }
     /// A troca reescreve a marca de pendente sem deixar resto na pasta, e só acontece se a marca ainda existir.
     static func trocaDeOrigem() -> Bool {

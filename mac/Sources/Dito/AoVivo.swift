@@ -5,7 +5,7 @@ final class AoVivo {
     static let bloco = 16000 * 2 * 7, minimo = 16000 * 2 * 4 // cada bloco tem de 4 a 7 s, cortado numa pausa
     private let id: String, base: URL, atrasoMaximo: Int, evento: (Mapa) -> Void
     private let trava = NSLock(), escrita = DispatchQueue(label: "dito.aovivo.escrita")
-    private var filho: Filho?, ativo: Bool, parado = false, pendentes = 0, enviado = 0, inicios: [Double] = []
+    private var filho: Filho?, ativo: Bool, parado = false, pendentes = 0, enviado = 0, trechos: [(de: Double, ate: Double)] = []
 
     init(id: String, base: URL, ativo: Bool, atrasoMaximo: Int = AoVivo.bloco * 6, evento: @escaping (Mapa) -> Void) throws {
         self.id = id; self.base = base; self.ativo = ativo; self.atrasoMaximo = atrasoMaximo; self.evento = evento
@@ -20,7 +20,7 @@ final class AoVivo {
 
     private func conectar() throws {
         let f = try Banco.abrir(["aovivo", id])
-        let v = comTrava { () -> Bool in filho = f; pendentes = 0; inicios = []; return ativo }
+        let v = comTrava { () -> Bool in filho = f; pendentes = 0; trechos = []; return ativo }
         mandar("ativo", valor: v ? "1" : "0")
         Thread.detachNewThread { [weak self] in
             f.linhas { m in
@@ -35,7 +35,7 @@ final class AoVivo {
                     }
                     return
                 case "bloco":
-                    self.comTrava { self.pendentes = max(0, self.pendentes - 1); if !self.inicios.isEmpty { m["t"] = self.inicios.removeFirst() } }
+                    self.comTrava { self.pendentes = max(0, self.pendentes - 1); if !self.trechos.isEmpty { let x = self.trechos.removeFirst(); m["t"] = x.de; m["ate"] = x.ate } }
                 default: break
                 }
                 self.evento(m)
@@ -46,8 +46,8 @@ final class AoVivo {
         guard let f = comTrava({ filho }) else { return }
         escrita.async { try? f.escrever(Data("\(canal) \(valor ?? String(d.count))\n".utf8) + d) }
     }
-    private func mandarBloco(_ canal: String, _ d: Data, _ t: Double) {
-        comTrava { pendentes += 1; inicios.append(t) }
+    private func mandarBloco(_ canal: String, _ d: Data, _ de: Double, _ ate: Double) {
+        comTrava { pendentes += 1; trechos.append((de, ate)) }
         mandar(canal, d)
     }
 
@@ -89,7 +89,7 @@ final class AoVivo {
             let t = Double(enviado) / 32000, n = AoVivo.corte(m, s)
             comTrava { enviado += n * 2 }
             for (canal, a) in [("mic", m[..<n]), ("sys", s[..<n])] where AoVivo.temSom(a) { // silêncio não vai
-                mandarBloco(canal, a.withUnsafeBytes { Data($0) }, t)
+                mandarBloco(canal, a.withUnsafeBytes { Data($0) }, t, t + Double(n) / 16000)
             }
         }
     }

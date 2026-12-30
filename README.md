@@ -2,7 +2,9 @@
 
 App que grava suas calls do Zoom e do Meet, transcreve separando quem falou, faz o resumo e responde perguntas sobre tudo o que já foi conversado. Ele só ouve: não entra na call e não fala.
 
-**Windows 11:** pronto para usar. **Mac:** ainda não tem app pronto; o Claude Code monta um seguindo um guia. Veja [No Mac](#no-mac).
+**Windows 11:** pronto para usar. **Mac:** pronto para usar, sem servidor. Veja [No Mac](#no-mac).
+
+**Da call ao código:** o método completo, da gravação ao plano de ação, está em [METODO.md](METODO.md).
 
 ![Janela do Dito com a análise de uma call: resumo, decisões e tarefas](docs/analise.png)
 
@@ -179,17 +181,17 @@ Abra pelo atalho. Se aparecer **"Nenhuma call ainda"**, está tudo ligado. O app
 
 ## No Mac
 
-O app deste repositório é de Windows e não abre no Mac. A versão de Mac ainda precisa ser criada, e quem faz isso é o Claude Code, no seu próprio Mac, seguindo o guia [MAC.md](MAC.md). O servidor é o mesmo e não muda.
+A versão de Mac fica em `mac/` e roda inteira no próprio computador: não precisa de servidor nem de Docker. Além disso, ela transforma a call em [plano de ação para os seus projetos](METODO.md). Ainda não tem pergunta por voz nem leitura dos nomes no Meet.
 
-**Conte com alguns ajustes.** Esta versão ainda não foi testada em nenhum Mac. A gravação do som é a parte mais delicada, por isso o guia começa por ela.
+Testada num Mac com M4, numa call de verdade no Zoom. No Meet, falta testar.
 
 **O que precisa ter**
 
-- macOS 13 ou mais novo.
-- Um servidor Linux seu, com os [requisitos do passo 1](#1-o-que-precisa-ter).
+- Mac com Apple Silicon e macOS 13 ou mais novo. Para perceber a call sozinho, macOS 14.
 - Uma conta do Claude de plano pago.
+- Para o plano de ação: [Cursor](https://cursor.com) com a extensão do Claude Code.
 
-**Como fazer.** Rode os comandos no Terminal, um de cada vez.
+**Como instalar.** Rode os comandos no Terminal, um de cada vez.
 
 1. Instale as ferramentas da Apple e espere a janela de instalação terminar:
 
@@ -197,35 +199,35 @@ O app deste repositório é de Windows e não abre no Mac. A versão de Mac aind
    xcode-select --install
    ```
 
-2. Instale o Claude Code. Depois feche e abra o Terminal, rode `claude` e faça o login.
+2. Instale o [uv](https://docs.astral.sh/uv/) e o Claude Code. Depois feche e abra o Terminal, rode `claude` e faça o login.
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
 
    ```bash
    curl -fsSL https://claude.ai/install.sh | bash
    ```
 
-3. Crie uma chave de acesso para o servidor, se ainda não tiver. Quando pedir uma senha para ela (*passphrase*), deixe em branco.
-
-   ```bash
-   ssh-keygen -t ed25519
-   ```
-
-4. Baixe o projeto e abra o Claude Code dentro dele:
+3. Baixe o projeto:
 
    ```bash
    git clone https://github.com/alyssonmontovanelli/dito.git ~/Dito
    ```
 
+4. Instale o motor de transcrição (uma vez, uns 800 MB) e o app:
+
    ```bash
-   cd ~/Dito && claude
+   cd ~/Dito && mac/instalar_motor.sh
    ```
 
-5. Cole este pedido:
-
-   ```text
-   Leia o MAC.md inteiro e crie a versão de Mac do Dito. Faça uma etapa por vez, mostre o resultado do teste de cada uma antes de avançar e me peça logo no começo tudo o que só eu posso fazer.
+   ```bash
+   mac/compilar.sh
    ```
 
-Ele vai pedir o endereço do seu servidor, a permissão para gravar o som e uma call curta de teste no final.
+5. Abra o **Dito** em `~/Applications` (na tela ele se chama **Makakin**) e dê as permissões que ele pedir.
+
+O uso, as permissões e o lugar dos dados estão em [mac/README.md](mac/README.md).
 
 ## A primeira call
 
@@ -281,7 +283,9 @@ Depois repita o passo 4 e o passo 5. Suas calls continuam no banco.
 | `servidor/escriba.py` | Banco, comandos e consulta do chat (roda no `dito-banco`) |
 | `servidor/transcrever.py`, `vozes.py`, `eco.py` | Motor de transcrição (imagem Docker `escriba-asr`) |
 | `servidor/teste.py` | Testes do servidor, que rodam antes de cada publicação |
-| `MAC.md` | Guia para a IA criar a versão de Mac: etapas, contratos com o servidor e armadilhas |
+| `mac/` | Versão de Mac, em Swift: código, instalador e testes |
+| `METODO.md` | Como uma call vira plano de ação e trabalho no projeto |
+| `MAC.md` | Guia que deu origem à versão de Mac: contratos com o servidor e armadilhas |
 | `CLAUDE.md` | Instruções que o Claude Code lê sozinho ao abrir a pasta |
 
 O projeto se chamava Escriba. No servidor, o comando, a pasta e a imagem ainda usam esse nome:

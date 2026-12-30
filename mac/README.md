@@ -35,7 +35,7 @@ O app não usa as notas nem a transcrição do Zoom. O que daria para fazer com 
 
 ## Plano de ação
 
-Depois da análise, o app separa o trabalho combinado por projeto (pastas de `~/Developer` com `.git`, `AGENTS.md` ou `CLAUDE.md`) e abre um popup. Dá para editar e desmarcar tarefas. O mesmo plano fica na aba **Plano**.
+Depois da análise, o app separa o trabalho combinado por projeto (pastas ou atalhos em `~/Developer` com `.git`, `AGENTS.md` ou `CLAUDE.md`; veja [como preparar](../METODO.md#preparar-os-projetos)) e abre um popup. Dá para editar e desmarcar tarefas. O mesmo plano fica na aba **Plano**.
 
 1. **Aprovar e iniciar** roda o Claude Code dentro do repositório, só com ferramentas de leitura, e guarda o plano técnico. Dá para ler na aba **Plano**.
 2. O Cursor abre no projeto com uma conversa nova e o pedido de execução pronto na caixa de mensagem. Escreva ali as suas respostas às perguntas do plano e envie. Precisa da extensão do Claude Code. Na primeira vez, o Cursor pergunta se a extensão pode abrir o link.

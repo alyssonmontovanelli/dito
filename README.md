@@ -143,8 +143,6 @@ Conecte uma vez em cada um (`ssh dito-banco` e `ssh dito-motor`) para o PC recon
 
 ### 3. Baixar o projeto
 
-O repositório é privado: aceite antes o convite que chega por e-mail. O Git abre o navegador para você entrar no GitHub.
-
 ```powershell
 git clone https://github.com/alyssonmontovanelli/dito.git $HOME\Dito
 ```
@@ -205,29 +203,23 @@ O app deste repositório é de Windows e não abre no Mac. A versão de Mac aind
    curl -fsSL https://claude.ai/install.sh | bash
    ```
 
-3. Crie uma chave de acesso, se ainda não tiver. Quando pedir uma senha para ela (*passphrase*), deixe em branco.
+3. Crie uma chave de acesso para o servidor, se ainda não tiver. Quando pedir uma senha para ela (*passphrase*), deixe em branco.
 
    ```bash
    ssh-keygen -t ed25519
    ```
 
-4. Copie a chave e cole no GitHub, em [Settings → SSH and GPG keys](https://github.com/settings/keys) → **New SSH key**. Antes, aceite o convite do repositório.
+4. Baixe o projeto e abra o Claude Code dentro dele:
 
    ```bash
-   pbcopy < ~/.ssh/id_ed25519.pub
-   ```
-
-5. Baixe o projeto e abra o Claude Code dentro dele:
-
-   ```bash
-   git clone git@github.com:alyssonmontovanelli/dito.git ~/Dito
+   git clone https://github.com/alyssonmontovanelli/dito.git ~/Dito
    ```
 
    ```bash
    cd ~/Dito && claude
    ```
 
-6. Cole este pedido:
+5. Cole este pedido:
 
    ```text
    Leia o MAC.md inteiro e crie a versão de Mac do Dito. Faça uma etapa por vez, mostre o resultado do teste de cada uma antes de avançar e me peça logo no começo tudo o que só eu posso fazer.
@@ -248,7 +240,6 @@ Ele vai pedir o endereço do seu servidor, a permissão para gravar o som e uma 
 
 | O que aparece | O que fazer |
 |---|---|
-| `Repository not found` no `git clone` | Aceite o convite do repositório e entre no GitHub com a conta que foi convidada |
 | `Permission denied (publickey)` | A chave não foi autorizada, ou tem senha. Refaça o passo 2 |
 | `Could not resolve hostname dito-banco` | Faltam os apelidos no arquivo `.ssh\config` (passo 2) |
 | `Host key verification failed` | Rode `ssh dito-banco` uma vez e responda `yes` |

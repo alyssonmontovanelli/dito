@@ -66,7 +66,7 @@ final class Estado: ObservableObject {
     let gravador = Gravador()
     private let pergunta = Pergunta()
     /// respondida: já houve resposta para a call atual; só volta a perguntar depois que ela acabar.
-    private var respondida = false, autoIniciada = false, detectando = false, ticks = 0, semCallDesde: Date?
+    private var respondida = false, autoIniciada = false, detectando = false, conferindo = false, ticks = 0, semCallDesde: Date?
     private var enviando = false, resumindo = false, tentarEnvio = Date.distantPast, tentarResumo = Date.distantPast
     private var relogio: Timer?
 
@@ -116,7 +116,7 @@ final class Estado: ObservableObject {
         }
         ticks += 1
         if ticks % 2 == 0 { lerNomes() }
-        if ticks % 3 == 0 { procurarCall() }
+        if ticks % 3 == 0 { procurarCall(); conferirOrigem() }
         if Date() >= tentarEnvio { enviar() }
         if !resumindo, Date() >= tentarResumo, let c = calls.first(where: { $0.status == "falta resumo" }) { resumir(c.id) }
     }
@@ -143,6 +143,18 @@ final class Estado: ObservableObject {
                 self.respondida = true
                 if sim && !self.gravando { self.comecarGravacao(app, auto: true) }
             }
+        }
+    }
+    /// Gravação começada pelo botão antes de entrar na call: quando a call aparece, "manual" vira Zoom ou Meet.
+    /// Só muda o registro: autoIniciada continua falso, então ela nunca para sozinha.
+    private func conferirOrigem() {
+        guard gravando, !autoIniciada, !mudando, !conferindo, gravador.origem == "manual", let id = gravador.id else { return }
+        conferindo = true
+        let participantes = !leituras.isEmpty
+        Task {
+            defer { conferindo = false }
+            guard let app = try? await emSegundoPlano({ Detector.origemDoBotao(participantes: participantes) }), gravador.id == id else { return }
+            gravador.trocarOrigem(app)
         }
     }
     func mudarLogin(_ ligar: Bool) {
@@ -172,7 +184,7 @@ final class Estado: ObservableObject {
             do {
                 // pelo botão, com uma call aberta: guarda de onde ela é
                 var origem = origem
-                if !auto, let app = try? await emSegundoPlano({ Detector.callAtiva(jaEmCall: false) }) { origem = app }
+                if !auto, let app = try? await emSegundoPlano({ Detector.origemDoBotao(participantes: false) }) { origem = app }
                 try await gravador.iniciar(origem: origem)
                 gravando = true; autoIniciada = auto; semCallDesde = nil
                 avisar("Ouvindo a call.")

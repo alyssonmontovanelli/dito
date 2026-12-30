@@ -92,13 +92,31 @@ enum Provas {
         let p = Leitura(nomes: ["Ana"], abertos: ["Ana"], falando: nil, parcial: true)
         ok("parcial com gente escondida", Tela.conferir(p, conhecidos: ["Ana", "Bruno"]).abertos.isEmpty && Tela.conferir(p, conhecidos: ["Ana"]).abertos == ["Ana"])
         ok("quem falou", Tela.quemFalou([(1, p), (3, p), (20, Leitura(nomes: ["Bia"], abertos: ["Bia"]))], de: 0, ate: 9) == "Ana" && Tela.quemFalou([], de: 0, ate: 9) == "Outros")
+        func lidas(_ q: [(Double, String?)]) -> [(t: Double, l: Leitura)] { q.map { ($0.0, Leitura(nomes: ["Ana", "Bia"], abertos: ["Ana", "Bia"], falando: $0.1)) } }
+        ok("um voto só não dá nome", Tela.quemFalou(lidas([(2, "Ana"), (4, nil), (6, nil)]), de: 0, ate: 9) == "Outros")
+        ok("votos divididos não dão nome", Tela.quemFalou(lidas([(2, "Ana"), (4, "Ana"), (6, "Bia"), (8, "Bia")]), de: 0, ate: 9) == "Outros")
+        ok("maioria clara dá nome", Tela.quemFalou(lidas([(2, "Ana"), (4, "Ana"), (6, "Bia"), (8, "Ana")]), de: 0, ate: 9) == "Ana")
+        // leituras de 7 em 7 s: a hora volta 3,5 s, como no banco, e as de 21 e 28 passam a valer para o trecho de 17 a 26
+        ok("hora da leitura", Tela.quemFalou(lidas([(7, "Ana"), (14, "Ana"), (21, "Bia"), (28, "Bia")]), de: 17, ate: 26) == "Bia")
+        ok("origem pelos nomes", Tela.origem("manual", tela: #"{"t":2,"nomes":["Ana"]}"#) == "Zoom" && Tela.origem("manual", tela: "") == "manual"
+            && Tela.origem("manual", tela: #"{"t":2,"nomes":[]}"#) == "manual" && Tela.origem("Meet", tela: #"{"t":2,"nomes":["Ana"]}"#) == "Meet")
+        ok("troca de origem", trocaDeOrigem())
         func fala(_ q: String, _ a: Double, _ b: Double) -> Mapa { ["falante": q, "inicio": a, "fim": b, "texto": "x"] }
         let duas = [fala("Pessoa 1", 1, 3), fala("Você", 5, 20)], uma = #"{"t":60,"nomes":["Ana"],"abertos":["Ana"],"falando":null}"#
         ok("call de duas pessoas", Tela.completar(uma, falas: duas).contains(#""falando":"Ana""#))
         ok("duas vozes não viram uma", Tela.completar(uma, falas: duas + [fala("Pessoa 2", 30, 33)]) == uma)
         ok("dois nomes não escolhem", !Tela.completar(uma + "\n" + uma.replacingOccurrences(of: "Ana", with: "Bia"), falas: duas).contains(#""falando":""#))
         if !erros.isEmpty { throw Falha("nomes errados em: " + erros.joined(separator: "; ")) }
-        return "nomes ok (9 casos)"
+        return "nomes ok (15 casos)"
+    }
+    /// A troca reescreve a marca de pendente sem deixar resto na pasta, e só acontece se a marca ainda existir.
+    static func trocaDeOrigem() -> Bool {
+        let fm = FileManager.default, d = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString), u = d.appendingPathComponent("x.origem")
+        defer { try? fm.removeItem(at: d) }
+        try? fm.createDirectory(at: d, withIntermediateDirectories: true)
+        if Gravador.reescrever(u, "Zoom") || fm.fileExists(atPath: u.path) { return false }
+        try? Data("manual".utf8).write(to: u)
+        return Gravador.reescrever(u, "Zoom") && (try? String(contentsOf: u, encoding: .utf8)) == "Zoom" && (try? fm.contentsOfDirectory(atPath: d.path)) == ["x.origem"]
     }
     static func deteccao() throws -> String {
         func m(_ a: String, _ e: Bool = true) -> Som { Som(app: a, entrada: e, saida: true) }
@@ -110,9 +128,18 @@ enum Provas {
             ("Meet, trocou de aba", [m(chrome)], outra, true, "Meet"), ("Meet no mudo", [m(chrome, false)], meet, true, "Meet"),
             ("vídeo no Chrome depois da call", [m(chrome, false)], outra, true, nil), ("saiu do Meet, aba aberta", [], meet, true, nil),
             ("outro app no microfone", [m("com.apple.VoiceMemos")], meet, false, nil)]
+        // gravação pelo botão: sons, títulos, a janela do Zoom mostra participantes?, esperado
+        let botao: [(String, [Som], [String], Bool, String?)] = [
+            ("botão com Zoom no mudo", [m("us.zoom.xos", false)], [], false, "Zoom"), ("botão com Zoom falando", [m("us.zoom.xos")], [], false, "Zoom"),
+            ("botão com Zoom sem som, com participantes", [], [], true, "Zoom"), ("botão antes de entrar", [], [], false, nil),
+            ("botão no Meet", [m(chrome)], meet, false, "Meet"), ("botão no Meet, no mudo", [m(chrome, false)], meet, false, "Meet"),
+            ("Meet usando o microfone ganha do som do Zoom", [m("us.zoom.xos", false), m(chrome)], meet, false, "Meet"),
+            ("botão com microfone em outro site", [m(chrome)], outra, false, nil), ("botão com vídeo no Chrome", [m(chrome, false)], outra, false, nil),
+            ("botão com a aba do Meet parada", [], meet, false, nil)]
         let erros = casos.filter { c in Detector.classificar(c.1, titulos: { c.2 }, jaEmCall: c.3) != c.4 }.map(\.0)
+            + botao.filter { c in Detector.classificarBotao(c.1, titulos: { c.2 }, participantes: c.3) != c.4 }.map(\.0)
         if !erros.isEmpty { throw Falha("detecção errada em: " + erros.joined(separator: "; ")) }
-        return "detecção ok (\(casos.count) casos)"
+        return "detecção ok (\(casos.count + botao.count) casos)"
     }
     /// Grava N segundos e sai; o resultado vai para DITO_DADOS/prova.txt (a permissão é do app, então ele abre pelo open).
     @MainActor static func gravar(_ seg: Double) {

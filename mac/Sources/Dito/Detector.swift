@@ -50,10 +50,19 @@ enum Detector {
         return jaEmCall && !nav.isEmpty && titulos().contains(where: ehMeet) ? "Meet" : nil
     }
 
-    static func callAtiva(jaEmCall: Bool) -> String? {
-        if let f = ProcessInfo.processInfo.environment["DITO_CALL_DE_PROVA"] { return try? String(contentsOfFile: f, encoding: .utf8) }
-        return classificar(sons(), titulos: titulos, jaEmCall: jaEmCall)
+    /// Para a gravação que a pessoa começou pelo botão: ela já disse que há uma call, só falta saber de onde. Por isso bastam
+    /// pistas mais fracas: o Zoom com qualquer som (no mudo ele solta o microfone) ou mostrando participantes, e a aba do Meet com som.
+    static func classificarBotao(_ sons: [Som], titulos: () -> [String], participantes: Bool) -> String? {
+        if let certa = classificar(sons, titulos: titulos, jaEmCall: false) { return certa }
+        if participantes || sons.contains(where: { $0.app.hasPrefix("us.zoom.") }) { return "Zoom" }
+        return sons.contains { s in navegadores.contains { s.app.hasPrefix($0) } } && titulos().contains(where: ehMeet) ? "Meet" : nil
     }
+
+    private static func deProva() -> String?? {
+        ProcessInfo.processInfo.environment["DITO_CALL_DE_PROVA"].map { try? String(contentsOfFile: $0, encoding: .utf8) }
+    }
+    static func callAtiva(jaEmCall: Bool) -> String? { deProva() ?? classificar(sons(), titulos: titulos, jaEmCall: jaEmCall) }
+    static func origemDoBotao(participantes: Bool) -> String? { deProva() ?? classificarBotao(sons(), titulos: titulos, participantes: participantes) }
 }
 
 /// A pergunta fica por cima da call, inclusive em tela cheia, sem tirar o foco dela.

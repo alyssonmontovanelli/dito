@@ -19,15 +19,19 @@ Na primeira gravação, autorize **Microfone** e **Gravação de Tela e Áudio d
 
 Com o Dito aberto, ele percebe calls do Zoom e do Meet e pergunta se pode gravar. Nada é gravado sem o clique em **Gravar**. A gravação aprovada para sozinha uns 30 s depois do fim da call. Se responder **Agora não**, ele só volta a perguntar na próxima call. A detecção precisa do macOS 14 ou mais novo.
 
-Também dá para usar **Gravar call** (`Cmd+G`) e **Parar gravação**. Deixe o app aberto até aparecer **Análise pronta**. Fechar a janela não encerra o app: ele fica na barra de menus.
+Também dá para usar **Gravar call** (`Cmd+G`) e **Parar gravação**, mesmo com a detecção ligada. A gravação começada pelo botão nunca para sozinha: serve de segurança se a detecção falhar. Ela é registrada como Zoom ou Meet mesmo que você esteja no mudo ou só entre na call depois. Fica "manual" quando nenhuma call aparece.
 
-**Ao vivo:** durante a gravação, as falas aparecem poucos segundos depois de ditas, como "Você" e "Outros", ou com o nome da pessoa quando o Zoom deixa claro quem fala. **Sugestões ao vivo** avisa quando o assunto lembra uma call antiga e usa o seu Claude durante a call.
+Deixe o app aberto até aparecer **Análise pronta**. Fechar a janela não encerra o app: ele fica na barra de menus.
+
+**Ao vivo:** durante a gravação, as falas aparecem poucos segundos depois de ditas, como "Você" e "Outros", ou com o nome da pessoa quando o Zoom deixa claro quem fala (pelo menos 2 leituras da janela e 60% delas com o mesmo nome). **Sugestões ao vivo** avisa quando o assunto lembra uma call antiga e usa o seu Claude durante a call.
 
 ## Nomes no Zoom
 
 Durante a gravação, o app lê na janela do Zoom os nomes dos participantes e quem está com o microfone aberto, e usa isso para trocar "Pessoa 1" pelo nome. Precisa da permissão de **Acessibilidade**. Na aba **Pessoas**, confira se **Seu nome no Zoom** está igual ao da call.
 
 Com evidência fraca, a pessoa continua "Pessoa N". Isso é mais comum com várias pessoas de microfone aberto enquanto você compartilha a tela, porque aí o Zoom não mostra quem está falando. Testado com o Zoom 7.2 em inglês; os rótulos em português vieram dos textos do próprio Zoom.
+
+O app não usa as notas nem a transcrição do Zoom. O que daria para fazer com elas está em [ZOOM-NOTAS.md](ZOOM-NOTAS.md).
 
 ## Plano de ação
 

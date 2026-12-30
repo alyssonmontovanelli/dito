@@ -134,6 +134,7 @@ final class Microfone {
 final class Gravador {
     private(set) var id: String?
     private(set) var inicio = Date()
+    private(set) var origem = "manual"
     private var t0 = 0.0, mic: Trilha?, sys: Trilha?, som: SomSistema?, micro: Microfone?
     private var relogio: Timer?, atividade: NSObjectProtocol?, reabrindo = false
     var aoAvisar: (String) -> Void = { _ in }
@@ -165,11 +166,22 @@ final class Gravador {
         t0 = agora(); inicio = Date()
         let m = try Trilha(caminho(novo + ".mic.pcm"), inicio: t0), s = try Trilha(caminho(novo + ".sys.pcm"), inicio: t0)
         let a = Microfone(m), b = SomSistema(s)
-        id = novo; mic = m; sys = s; micro = a; som = b
+        id = novo; self.origem = origem; mic = m; sys = s; micro = a; som = b
         avisouMudo = false; avisouErro = false
         atividade = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Gravando a call")
         do { try a.iniciar(); try await b.iniciar() } catch { _ = await parar(); throw error }
         relogio = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in Task { @MainActor in self?.vigiar() } }
+    }
+
+    /// Troca a origem da gravação em andamento.
+    func trocarOrigem(_ nova: String) {
+        guard let id, Gravador.reescrever(Pastas.gravacoes.appendingPathComponent(id + ".origem"), nova) else { return }
+        origem = nova
+    }
+    /// O .origem é o que marca a gravação como pendente: a troca é de uma vez só, e se falhar o antigo continua lá.
+    nonisolated static func reescrever(_ u: URL, _ nova: String) -> Bool {
+        guard FileManager.default.fileExists(atPath: u.path) else { return false }
+        return (try? Data(nova.utf8).write(to: u, options: .atomic)) != nil
     }
 
     private func vigiar() {

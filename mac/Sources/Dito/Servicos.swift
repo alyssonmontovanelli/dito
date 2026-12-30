@@ -228,8 +228,9 @@ enum Pendentes {
                     try Motor.transcrever(base).write(to: arq(".falas"), options: .atomic)
                 }
                 let falas = try JSONSerialization.jsonObject(with: Data(contentsOf: arq(".falas")))
-                let tela = Tela.completar((try? String(contentsOf: arq(".tela"), encoding: .utf8)) ?? "", falas: falas as? [Mapa] ?? [])
-                let origem = try String(contentsOf: arq(".origem"), encoding: .utf8).split(separator: " ").first.map(String.init) ?? "manual"
+                let lida = (try? String(contentsOf: arq(".tela"), encoding: .utf8)) ?? "", tela = Tela.completar(lida, falas: falas as? [Mapa] ?? [])
+                let marcada = try String(contentsOf: arq(".origem"), encoding: .utf8).split(separator: " ").first.map(String.init) ?? "manual"
+                let origem = Tela.origem(marcada, tela: lida)
                 try Banco.rodar(["guardar", id, origem], entrada: json(["falas": falas, "tela": tela] as Mapa))
                 for s in [".mic.pcm", ".sys.pcm", ".falas", ".tela", ".origem"] where fm.fileExists(atPath: arq(s).path) { try fm.removeItem(at: arq(s)) }
                 enviados.append(id)

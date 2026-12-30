@@ -108,10 +108,28 @@ enum Tela {
         }
         return linhas.sorted { n($0, "t") < n($1, "t") }.compactMap { (try? json($0)).map { String(decoding: $0, as: UTF8.self) } }.joined(separator: "\n")
     }
-    /// Quem a janela mostrou falando no trecho; sem pista, "Outros".
+    /// Só o Zoom escreve nomes no .tela: se há nomes, uma gravação que ficou "manual" era do Zoom.
+    static func origem(_ marca: String, tela: String) -> String {
+        guard marca == "manual" else { return marca }
+        let temNomes = tela.split(separator: "\n").contains { l in
+            ((try? JSONSerialization.jsonObject(with: Data(l.utf8))) as? Mapa)?["nomes"].flatMap { $0 as? [String] }?.isEmpty == false
+        }
+        return temNomes ? "Zoom" : marca
+    }
+    /// A hora anotada é a do fim da leitura: volta para quando a pessoa falava. Mesma conta de acertar_hora, em servidor/escriba.py.
+    private static func acertarHora(_ ts: [Double]) -> [Double] {
+        let vaos = zip(ts, [0] + ts).map { $0 - $1 }
+        guard !vaos.isEmpty else { return [] }
+        let teto = 2 * vaos.sorted()[vaos.count / 2]
+        return zip(ts, vaos).map { $0 - 0.7 * max(0, min($1, teto) - 2) }
+    }
+    /// Quem a janela mostrou falando no trecho. Precisa de 2 leituras e 60% dos votos; sem isso, "Outros".
     static func quemFalou(_ leituras: [(t: Double, l: Leitura)], de: Double, ate: Double) -> String {
         var votos: [String: Int] = [:]
-        for x in leituras where x.t >= de && x.t <= ate { if let q = x.l.falando ?? (x.l.abertos.count == 1 ? x.l.abertos[0] : nil) { votos[q, default: 0] += 1 } }
-        return votos.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key ?? "Outros"
+        for (t, x) in zip(acertarHora(leituras.map(\.t)), leituras) where t >= de && t <= ate {
+            if let q = x.l.falando ?? (x.l.abertos.count == 1 ? x.l.abertos[0] : nil) { votos[q, default: 0] += 1 }
+        }
+        let total = votos.values.reduce(0, +)
+        return votos.first { $0.value >= 2 && Double($0.value) >= 0.6 * Double(total) }?.key ?? "Outros"
     }
 }

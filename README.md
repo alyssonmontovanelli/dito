@@ -1,6 +1,8 @@
 # Dito
 
-App de Windows que grava suas calls do Zoom e do Meet, transcreve separando quem falou, faz o resumo e responde perguntas sobre tudo o que já foi conversado. Ele só ouve: não entra na call e não fala.
+App que grava suas calls do Zoom e do Meet, transcreve separando quem falou, faz o resumo e responde perguntas sobre tudo o que já foi conversado. Ele só ouve: não entra na call e não fala.
+
+**Windows 11:** pronto para usar. **Mac:** ainda não tem app pronto; o Claude Code monta um seguindo um guia. Veja [No Mac](#no-mac).
 
 ![Janela do Dito com a análise de uma call: resumo, decisões e tarefas](docs/analise.png)
 
@@ -9,6 +11,7 @@ App de Windows que grava suas calls do Zoom e do Meet, transcreve separando quem
 - [O que ele faz](#o-que-ele-faz)
 - [Como funciona](#como-funciona)
 - [Instalar do zero](#instalar-do-zero)
+- [No Mac](#no-mac)
 - [A primeira call](#a-primeira-call)
 - [Se a instalação travar](#se-a-instalação-travar)
 - [Privacidade](#privacidade)
@@ -59,7 +62,7 @@ Rode todos os comandos no **PowerShell 7** do PC, um de cada vez.
 
 **No PC**
 
-- **Windows 11.** O app não roda em Mac nem em Linux.
+- **Windows 11.** Se for um Mac, vá para [No Mac](#no-mac).
 - **PowerShell 7.4 ou mais novo.** Abra o "PowerShell 7" pelo menu Iniciar, não o "Windows PowerShell".
 
   ```powershell
@@ -176,6 +179,62 @@ pwsh app\compilar.ps1
 
 Abra pelo atalho. Se aparecer **"Nenhuma call ainda"**, está tudo ligado. O app já vem ajustado para abrir junto com o Windows; para mudar, use a chave no rodapé da janela.
 
+## No Mac
+
+O app deste repositório é de Windows e não abre no Mac. A versão de Mac ainda precisa ser criada, e quem faz isso é o Claude Code, no seu próprio Mac, seguindo o guia [MAC.md](MAC.md). O servidor é o mesmo e não muda.
+
+**Conte com alguns ajustes.** Esta versão ainda não foi testada em nenhum Mac. A gravação do som é a parte mais delicada, por isso o guia começa por ela.
+
+**O que precisa ter**
+
+- macOS 13 ou mais novo.
+- Um servidor Linux seu, com os [requisitos do passo 1](#1-o-que-precisa-ter).
+- Uma conta do Claude de plano pago.
+
+**Como fazer.** Rode os comandos no Terminal, um de cada vez.
+
+1. Instale as ferramentas da Apple e espere a janela de instalação terminar:
+
+   ```bash
+   xcode-select --install
+   ```
+
+2. Instale o Claude Code. Depois feche e abra o Terminal, rode `claude` e faça o login.
+
+   ```bash
+   curl -fsSL https://claude.ai/install.sh | bash
+   ```
+
+3. Crie uma chave de acesso, se ainda não tiver. Quando pedir uma senha para ela (*passphrase*), deixe em branco.
+
+   ```bash
+   ssh-keygen -t ed25519
+   ```
+
+4. Copie a chave e cole no GitHub, em [Settings → SSH and GPG keys](https://github.com/settings/keys) → **New SSH key**. Antes, aceite o convite do repositório.
+
+   ```bash
+   pbcopy < ~/.ssh/id_ed25519.pub
+   ```
+
+5. Baixe o projeto e abra o Claude Code dentro dele:
+
+   ```bash
+   git clone git@github.com:alyssonmontovanelli/dito.git ~/Dito
+   ```
+
+   ```bash
+   cd ~/Dito && claude
+   ```
+
+6. Cole este pedido:
+
+   ```text
+   Leia o MAC.md inteiro e crie a versão de Mac do Dito. Faça uma etapa por vez, mostre o resultado do teste de cada uma antes de avançar e me peça logo no começo tudo o que só eu posso fazer.
+   ```
+
+Ele vai pedir o endereço do seu servidor, a permissão para gravar o som e uma call curta de teste no final.
+
 ## A primeira call
 
 1. Abra o Dito e entre numa call curta de teste. Use fone de ouvido.
@@ -231,6 +290,8 @@ Depois repita o passo 4 e o passo 5. Suas calls continuam no banco.
 | `servidor/escriba.py` | Banco, comandos e consulta do chat (roda no `dito-banco`) |
 | `servidor/transcrever.py`, `vozes.py`, `eco.py` | Motor de transcrição (imagem Docker `escriba-asr`) |
 | `servidor/teste.py` | Testes do servidor, que rodam antes de cada publicação |
+| `MAC.md` | Guia para a IA criar a versão de Mac: etapas, contratos com o servidor e armadilhas |
+| `CLAUDE.md` | Instruções que o Claude Code lê sozinho ao abrir a pasta |
 
 O projeto se chamava Escriba. No servidor, o comando, a pasta e a imagem ainda usam esse nome:
 

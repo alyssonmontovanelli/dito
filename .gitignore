@@ -2,6 +2,7 @@
 gravacoes/
 capturas/
 *.pcm
+*.wav
 *.db
 *.log
 leitura-da-call.txt
@@ -15,3 +16,8 @@ app/*.ico
 app/*.png
 
 __pycache__/
+
+# gerados no Mac
+.DS_Store
+mac/.build/
+*.app/
